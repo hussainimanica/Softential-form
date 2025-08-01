@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Management System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #cfc6c6;
+    }
+    section {
+      display: none;
+    }
+    section.active {
+      display: flex;
+      height: 100vh;
+      align-items: center;
+      justify-content: center;
+    }
+    form {
+      display: grid;
+      gap: 10px;
+      max-width: 400px;
+      background: rgb(204, 190, 164);
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    input, button {
+      padding: 8px;
+    }
+    #list {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 20px;
+      gap: 20px;
+    }
+    #list h2 {
+      width: 100%;
+    }
+    #searchInput {
+      width: 200px;
+      padding: 8px;
+    }
+    table {
+      border-collapse: collapse;
+      margin-top: 10px;
+      background: rgb(210, 206, 197);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    th, td {
+      padding: 8px;
+      border: 1px solid #cbc4c4;
+      text-align: center;
+    }
+    img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+  <section id="login" class="active">
+    <form id="loginForm">
+      <h2>Customer Login</h2>
+      <input type="text" name="name" placeholder="Full Name" required />
+      <input type="email" name="email" placeholder="Email Address" required />
+      <input type="text" name="contact" placeholder="Contact Number" required />
+      <input type="date" name="dob" required />
+      <input type="text" name="state" placeholder="State/Province" required />
+      <input type="text" name="city" placeholder="City" required />
+      <input type="file" name="photo" accept="image/*" />
+      <button type="button" onclick="proceedToRegistration()">Proceed</button>
+    </form>
+  </section>
+
+  <section id="registration">
+    <form id="customerForm">
+      <h2>Customer Registration</h2>
+      <input type="text" name="name" placeholder="Full Name" required />
+      <input type="email" name="email" placeholder="Email Address" required />
+      <input type="text" name="contact" placeholder="Contact Number" required />
+      <input type="date" name="dob" required />
+      <input type="text" name="state" placeholder="State/Province" required />
+      <input type="text" name="city" placeholder="City" required />
+      <input type="file" name="photo" accept="image/*" />
+      <button type="submit">Register</button>
+      <button type="button" onclick="showList()">Go to Customer List</button>
+    </form>
+  </section>
+
+  <section id="list">
+    <div>
+      <h2>Customer List</h2>
+      <input type="text" id="searchInput" placeholder="Search..." />
+      <table>
+        <thead>
+          <tr>
+            <th>Photo</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Contact</th>
+            <th>State</th>
+            <th>City</th>
+            <th>Dob</th>
+          </tr>
+        </thead>
+        <tbody id="customerTable"></tbody>
+      </table>
+      <button onclick="showRegistration()">Back to Registration</button>
+    </div>
+  </section>
+
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const registration = document.getElementById('registration');
+    const list = document.getElementById('list');
+    const form = document.getElementById('customerForm');
+    const customerTable = document.getElementById('customerTable');
+    const searchInput = document.getElementById('searchInput');
+    const loginSection = document.getElementById('login');
+
+    let customers = [];
+
+    function proceedToRegistration() {
+      loginSection.classList.remove('active');
+      registration.classList.add('active');
+    }
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const formData = new FormData(form);
+      const customer = {
+        name: formData.get('name'),
+        email: formData.get('email'),
+        contact: formData.get('contact'),
+        dob: formData.get('dob'),
+        state: formData.get('state'),
+        city: formData.get('city'),
+        image: '',
+        registered: new Date().toLocaleDateString()
+      };
+
+      const file = formData.get('photo');
+      if (file && file.size > 0) {
+        const reader = new FileReader();
+        reader.onload = function() {
+          customer.image = reader.result;
+          customers.push(customer);
+          form.reset();
+          alert("Customer Registered!");
+        };
+        reader.readAsDataURL(file);
+      } else {
+        customers.push(customer);
+        form.reset();
+        alert("Customer Registered!");
+      }
+    });
+
+    function showList() {
+      registration.classList.remove('active');
+      list.classList.add('active');
+      updateTable();
+    }
+
+    function showRegistration() {
+      list.classList.remove('active');
+      registration.classList.add('active');
+    }
+
+    function updateTable() {
+      const keyword = searchInput.value.toLowerCase();
+      customerTable.innerHTML = '';
+      customers.filter(c =>
+        c.name.toLowerCase().includes(keyword) ||
+        c.email.toLowerCase().includes(keyword) ||
+        c.city.toLowerCase().includes(keyword) ||
+        c.state.toLowerCase().includes(keyword)
+      ).forEach(c => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${c.image ? `<img src="${c.image}" />` : '—'}</td>
+          <td>${c.name}</td>
+          <td>${c.email}</td>
+          <td>${c.contact}</td>
+          <td>${c.state}</td>
+          <td>${c.city}</td>
+          <td>${c.dob}</td>
+        `;
+        customerTable.appendChild(row);
+      });
+    }
+
+    searchInput.addEventListener('input', updateTable);
+  </script>
+</body>
+</html>
